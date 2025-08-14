@@ -1,0 +1,21 @@
+from selenium.webdriver.common.keys import Keys
+from pages.base_page import BasePage
+
+def test_fill_state_and_city(driver):
+    page = BasePage(driver, base_url="https://demoqa.com/automation-practice-form")
+    page.visit()
+
+    state_input = page.find_element("#state input")  # внутри react-select есть скрытый input
+    state_input.send_keys("NCR")
+    state_input.send_keys(Keys.ENTER)
+
+    city_input = page.find_element("#city input")
+    city_input.send_keys("Delhi")
+    city_input.send_keys(Keys.ENTER)
+
+
+    state_value = page.find_element("#state .css-1uccc91-singleValue, #state .css-1wa3eu0-placeholder").text
+    city_value = page.find_element("#city .css-1uccc91-singleValue, #city .css-1wa3eu0-placeholder").text
+
+    assert state_value.lower() == "ncr"
+    assert city_value.lower() == "delhi"

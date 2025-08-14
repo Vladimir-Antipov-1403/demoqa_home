@@ -1,0 +1,23 @@
+from selenium.webdriver.common.by import By
+from pages.base_page import BasePage
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+def test_home_link_opens_new_tab(driver):
+    page = BasePage(driver, base_url="https://demoqa.com/links")
+    page.visit()
+
+    home = page.find_element("#simpleLink")  
+    assert home.text.strip() == "Home"
+    assert home.get_attribute("href").rstrip("/") == "https://demoqa.com"
+
+    handles_before = driver.window_handles
+    home.click()
+
+  
+    WebDriverWait(driver, 5).until(lambda d: len(d.window_handles) > len(handles_before))
+    new_tab = [h for h in driver.window_handles if h not in handles_before][0]
+    driver.switch_to.window(new_tab)
+
+    WebDriverWait(driver, 5).until(EC.url_contains("demoqa.com"))
+    assert driver.current_url.startswith("https://demoqa.com")

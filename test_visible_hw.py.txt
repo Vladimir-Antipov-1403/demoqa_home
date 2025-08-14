@@ -1,0 +1,22 @@
+import time
+from pages.accordion import Accordion
+
+def test_visible_accordion(driver):
+    page = Accordion(driver)
+    page.visit()
+
+    assert page.section1_content_visible()
+
+    page.click_section1_heading()
+
+    time.sleep(2)
+
+    assert not page.section1_content_visible()
+
+def test_visible_accordion_default(driver):
+    page = Accordion(driver)
+    page.visit()
+
+    assert not page.section2_content1_visible()
+    assert not page.section2_content2_visible()
+    assert not page.section3_content_visible()

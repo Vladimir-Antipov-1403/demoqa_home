@@ -1,0 +1,18 @@
+from components.base_component import BaseComponent
+
+# 1. Проверка текста в подвале#
+def test_footer_text(driver):
+    page = BaseComponent(driver, base_url="https://demoqa.com/")
+    page.visit()
+    footer_text = page.get_text("footer")  # берём текст из тега footer
+    assert footer_text == "© 2013-2020 TOOLSQA.COM | ALL RIGHTS RESERVED."
+
+# 2. Проверка текста по центру на странице Elements#
+def test_center_text_on_elements_page(driver):
+    page = BaseComponent(driver, base_url="https://demoqa.com/")
+    page.visit()
+    # Кликаем по карточке Elements
+    page.find_element(".card-body h5").click()
+    # Получаем текст из центрального блока
+    center_text = page.get_text(".col-12.mt-4.col-md-6")
+    assert center_text == "Please select an item from left to start practice."

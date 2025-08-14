@@ -1,0 +1,35 @@
+import urllib.request
+import urllib.error
+import pytest
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from pages.base_page import BasePage
+
+URL = "https://demoqa.com/modal-dialogs"
+
+def _is_page_available(url: str, timeout: int = 8) -> bool:
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 400
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError):
+        return False
+
+@pytest.mark.skipif(not _is_page_available(URL), reason="Страница недоступна")
+def test_modal_elements(driver):
+    page = BasePage(driver, base_url=URL)
+    page.visit()
+
+    small_btn = page.find_element("#showSmallModal")
+    large_btn = page.find_element("#showLargeModal")
+
+    small_btn.click()
+    WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".modal-content")))
+    page.find_element("#closeSmallModal").click()
+    WebDriverWait(driver, 5).until(EC.invisibility_of_element_located((By.CSS_SELECTOR, ".modal-content")))
+
+    large_btn.click()
+    WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.CSS_SELECTOR, ".modal-content")))
+    page.find_element("#closeLargeModal").click()
+    WebDriverWait(driver, 5).until(EC.invisibility_of_element_located((By.CSS_SELECTOR, ".modal-content")))

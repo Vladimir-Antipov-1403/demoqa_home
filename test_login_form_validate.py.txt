@@ -1,0 +1,28 @@
+from pages.base_page import BasePage
+
+def test_placeholders_and_pattern(driver):
+    page = BasePage(driver, base_url="https://demoqa.com/automation-practice-form")
+    page.visit()
+
+    # b.i–iii: проверяем плейсхолдеры #
+    assert page.find_element("#firstName").get_attribute("placeholder") == "First Name"
+    assert page.find_element("#lastName").get_attribute("placeholder") == "Last Name"
+    assert page.find_element("#userEmail").get_attribute("placeholder") == "name@example.com"
+
+    email_el = page.find_element("#userEmail")
+    pattern = email_el.get_attribute("pattern")
+    input_type = email_el.get_attribute("type")
+    assert (pattern and len(pattern) > 0) or (input_type and input_type.lower() == "email"), \
+        "Ожидали наличие атрибута pattern или type='email' у поля user_email"
+
+def test_empty_submit_sets_was_validated(driver):
+    page = BasePage(driver, base_url="https://demoqa.com/automation-practice-form")
+    page.visit()
+
+    # c. Пытаемся отправить пустую форму #
+    page.find_element("#submit").click()
+
+    # Проверяем наличие класса was-validated у формы #
+    form = page.find_element("#userForm")
+    form_class = form.get_attribute("class") or ""
+    assert "was-validated" in form_class

@@ -1,0 +1,90 @@
+import time
+from pages.webtables import WebTables
+
+# 1. CRUD-поток: Add -> валидация пустой формы -> сохранение -> проверка в таблице -> Edit -> проверка -> Delete #
+def test_webtables_crud(driver):
+    page = WebTables(driver)
+    page.visit()
+
+    # a,b: открыть диалог добавления #
+    page.click_add()
+    assert page.is_modal_open()
+
+    # c: нельзя сохранить пустую форму диалог остаётся открыт #
+    page.submit()
+    assert page.is_modal_open(), "Пустая форма не должна сохраняться (диалог должен остаться открытым)"
+
+    # d: заполняем форму валидными данными и сохраняем #
+    first, last = "John", "Tester"
+    email = f"john.tester.{int(time.time())}@example.com"  # уникальный email на прогон
+    age, salary, dept = "28", "70000", "QA"
+    page.fill_form(first, last, email, age, salary, dept)
+    page.submit()
+
+    # d.i: диалог закрыт #
+    # небольшое ожидание, чтоб анимация закрытия отработала #
+    time.sleep(0.5)
+    assert page.find_element(page.MODAL).is_displayed() is False or page.driver.find_elements("css selector", page.MODAL) == [], \
+        "Диалог должен закрыться после успешного сохранения"
+
+    page.search(email)
+    assert page.row_count() == 1, "Ожидали ровно одну найденную строку с нашим email"
+
+    # e: редактируем найденную запись #
+    page.click_edit_for_text(email)
+    assert page.is_modal_open(), "Диалог редактирования должен открыться"
+
+    # f: меняем имя и сохраняем #
+    new_first = "Johnny"
+    page.fill_form(new_first, last, email, age, salary, dept)
+    page.submit()
+    time.sleep(0.3)
+    page.search(email)  # обновим фильтр
+    
+    name_cell_text = page.driver.find_element(
+        "xpath",
+        "//div[@class='rt-tbody']//div[contains(@class,'rt-tr-group')]//div[@class='rt-td'][1]"
+    ).text
+    assert name_cell_text == new_first, f"Имя должно обновиться на {new_first}, получили {name_cell_text}"
+
+    # g: удаляем запись #
+    page.click_delete_for_text(email)
+    # после удаления фильтр всё ещё стоит — строк быть не должно
+    time.sleep(0.2)
+    assert page.row_count() == 0, "После удаления совпадающих строк быть не должно"
+
+
+# 2*. Пагинация при размере страницы = 5 #
+def test_webtables_pagination_5_per_page(driver):
+    page = WebTables(driver)
+    page.visit()
+
+    # предусловие: размер страницы = 5 #
+    page.set_rows_per_page(5)
+    time.sleep(0.2)
+
+    assert page.is_prev_disabled(), "Previous должен быть заблокирован на первой странице"
+    assert page.is_next_disabled(), "Next должен быть заблокирован, пока всего одна страница"
+
+    emails = []
+    for i in range(3):
+        page.click_add()
+        assert page.is_modal_open()
+        email = f"bulk{i}.{int(time.time())}@example.com"
+        emails.append(email)
+        page.fill_form(f"F{i}", f"L{i}", email, "30", str(50000 + i), "QA")
+        page.submit()
+        time.sleep(0.2)
+
+    page.search("")  # показать все
+    info = page.page_info()  # ожидаем "... of 2"
+    assert "of 2" in info, f"Ожидали появление 2-й страницы, получили: {info}"
+    assert page.is_next_disabled() is False, "Next должен стать доступным при наличии 2-й страницы"
+
+    page.click_next()
+    time.sleep(0.2)
+    assert page.page_info().strip().endswith("2 of 2"), f"Должна открыться страница 2 of 2, получили: {page.page_info()}"
+
+    page.click_prev()
+    time.sleep(0.2)
+    assert page.page_info().strip().endswith("1 of 2"), f"Должна открыться страница 1 of 2, получили: {page.page_info()}"

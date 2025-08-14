@@ -1,0 +1,20 @@
+from pages.base_page import BasePage
+
+def test_text_box_outputs(driver):
+    page = BasePage(driver, base_url="https://demoqa.com/text-box")
+    page.visit()
+
+    # i. * вводим через переменные #
+    full_name = "John Doe"
+    current_address = "221B Baker Street, London"
+
+    page.find_element("#userName").send_keys(full_name)          # Full Name #
+    page.find_element("#currentAddress").send_keys(current_address)  # Current Address #
+    page.find_element("#submit").click()
+
+    # d. проверяем, что снизу появились 2 элемента с нашим текстом #
+    name_out = page.find_element("#name").text                   # "Name: John Doe" #
+    addr_out = page.find_element("#currentAddress").text         # "Current Address : ..." #
+
+    assert full_name in name_out
+    assert current_address in addr_out

@@ -1,0 +1,19 @@
+from pages.swag_labs import SwagLabs
+
+def test_icon_exists(driver):
+    page = SwagLabs(driver)
+    page.visit()
+    assert page.exist_icon()
+
+def test_username_field_exists(driver):
+    page = SwagLabs(driver)
+    page.visit()
+    page.find_element("#user-name")
+
+def test_password_field_exists(driver):
+    page = SwagLabs(driver)
+    page.visit()
+    page.find_element("#password")
+
+
+
