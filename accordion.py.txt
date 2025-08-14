@@ -1,0 +1,27 @@
+from pages.base_page import BasePage
+
+class Accordion(BasePage):
+    def __init__(self, driver):
+        super().__init__(driver, base_url="https://demoqa.com/accordian")
+
+    SECTION1_CONTENT = "#section1Content > p"
+    SECTION1_HEADING = "#section1Heading"
+    SECTION2_CONTENT1 = "#section2Content > p:nth-child(1)"
+    SECTION2_CONTENT2 = "#section2Content > p:nth-child(2)"
+    SECTION3_CONTENT = "#section3Content > p"
+
+ 
+    def section1_content_visible(self) -> bool:
+        return self.find_element(self.SECTION1_CONTENT).is_displayed()
+
+    def click_section1_heading(self) -> None:
+        self.find_element(self.SECTION1_HEADING).click()
+
+    def section2_content1_visible(self) -> bool:
+        return self.find_element(self.SECTION2_CONTENT1).is_displayed()
+
+    def section2_content2_visible(self) -> bool:
+        return self.find_element(self.SECTION2_CONTENT2).is_displayed()
+
+    def section3_content_visible(self) -> bool:
+        return self.find_element(self.SECTION3_CONTENT).is_displayed()

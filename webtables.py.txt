@@ -1,0 +1,91 @@
+from pages.base_page import BasePage
+
+class WebTables(BasePage):
+    def __init__(self, driver):
+        super().__init__(driver, base_url="https://demoqa.com/webtables")
+
+    # Локаторы #
+    ADD_BTN = "#addNewRecordButton"
+    MODAL = "#registration-form-modal"              
+    SUBMIT_BTN = "#submit"
+
+    # Поля формы #
+    FIRST_NAME = "#firstName"
+    LAST_NAME = "#lastName"
+    EMAIL = "#userEmail"
+    AGE = "#age"
+    SALARY = "#salary"
+    DEPARTMENT = "#department"
+
+    # Таблица #
+    ROWS = "div.rt-tbody div.rt-tr-group"
+    SEARCH = "#searchBox"
+    PAGE_INFO = "span.-pageInfo"
+    PREVIOUS_BTN = "button[aria-label='Previous Page']"
+    NEXT_BTN = "button[aria-label='Next Page']"
+    PAGE_SIZE_SELECT = "select[aria-label='rows per page']"
+
+   
+    def click_add(self) -> None:
+        self.find_element(self.ADD_BTN).click()
+
+    def is_modal_open(self) -> bool:
+        # диалог присутствует и отображается #
+        return self.find_element(self.MODAL).is_displayed()
+
+    def fill_form(self, first: str, last: str, email: str, age: str, salary: str, dept: str) -> None:
+        self.find_element(self.FIRST_NAME).clear(); self.find_element(self.FIRST_NAME).send_keys(first)
+        self.find_element(self.LAST_NAME).clear();  self.find_element(self.LAST_NAME).send_keys(last)
+        self.find_element(self.EMAIL).clear();      self.find_element(self.EMAIL).send_keys(email)
+        self.find_element(self.AGE).clear();        self.find_element(self.AGE).send_keys(age)
+        self.find_element(self.SALARY).clear();     self.find_element(self.SALARY).send_keys(salary)
+        self.find_element(self.DEPARTMENT).clear(); self.find_element(self.DEPARTMENT).send_keys(dept)
+
+    def submit(self) -> None:
+        self.find_element(self.SUBMIT_BTN).click()
+
+    def row_count(self) -> int:
+        # Количество видимых групп строк #
+        return len(self.driver.find_elements("css selector", self.ROWS))
+
+    def search(self, text: str) -> None:
+        box = self.find_element(self.SEARCH)
+        box.clear()
+        box.send_keys(text)
+
+    def set_rows_per_page(self, n: int) -> None:
+        select = self.find_element(self.PAGE_SIZE_SELECT)
+        
+        self.driver.execute_script("arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('change'))", select, str(n))
+
+    def page_info(self) -> str:
+        return self.find_element(self.PAGE_INFO).text
+
+    def is_prev_disabled(self) -> bool:
+        btn = self.find_element(self.PREVIOUS_BTN)
+        return bool(btn.get_attribute("disabled")) or "disabled" in (btn.get_attribute("class") or "")
+
+    def is_next_disabled(self) -> bool:
+        btn = self.find_element(self.NEXT_BTN)
+        return bool(btn.get_attribute("disabled")) or "disabled" in (btn.get_attribute("class") or "")
+
+    def click_next(self) -> None:
+        self.find_element(self.NEXT_BTN).click()
+
+    def click_prev(self) -> None:
+        self.find_element(self.PREVIOUS_BTN).click()
+
+    # Кнопки редактирования/удаления для конкретной строки по уникальному тексту #
+    def click_edit_for_text(self, text: str) -> None:
+        row = self.driver.find_element(
+            "xpath",
+            f"//div[@class='rt-tbody']//div[contains(@class,'rt-tr-group')][.//div[text()='{text}']]"
+        )
+        row.find_element("css selector", "span[title='Edit']").click()
+
+    def click_delete_for_text(self, text: str) -> None:
+        row = self.driver.find_element(
+            "xpath",
+            f"//div[@class='rt-tbody']//div[contains(@class,'rt-tr-group')][.//div[text()='{text}']]"
+        )
+        row.find_element("css selector", "span[title='Delete']").click()

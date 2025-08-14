@@ -1,0 +1,24 @@
+from pages.base_page import BasePage
+
+class ModalDialogs(BasePage):
+    def __init__(self, driver):
+        super().__init__(driver, base_url="https://demoqa.com/modal-dialogs")
+
+    SUBMENU_ITEMS = "div.element-list ul.menu-list li"
+
+    HOME_ICON = "header a[href='/']"
+
+    def count_submenu_buttons(self) -> int:
+        return len(self.driver.find_elements_by_css_selector(self.SUBMENU_ITEMS)) \
+            if hasattr(self.driver, "find_elements_by_css_selector") \
+            else len(self.driver.find_elements("css selector", self.SUBMENU_ITEMS))
+
+    def click_home_icon(self) -> None:
+        el = self.find_element(self.HOME_ICON)
+        el.click()
+
+    def get_title(self) -> str:
+        return self.driver.title
+
+    def get_url(self) -> str:
+        return self.driver.current_url

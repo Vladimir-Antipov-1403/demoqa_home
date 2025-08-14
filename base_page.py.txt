@@ -1,0 +1,15 @@
+from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webdriver import WebDriver
+
+class BasePage:
+    def __init__(self, driver: WebDriver, base_url: str = "https://www.saucedemo.com/"):
+        self.driver = driver
+        self.base_url = base_url
+
+    def visit(self) -> None:
+        """Переход на базовый URL"""
+        self.driver.get(self.base_url)
+
+    def find_element(self, locator: str):
+        """Поиск элемента по CSS-селектору"""
+        return self.driver.find_element(By.CSS_SELECTOR, locator)
